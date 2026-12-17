@@ -1,0 +1,18 @@
+# Elecrow 5-inch Capacitive Touch Screen (B07FDYXPT7, 800x480)
+# Settings for Raspberry Pi 5 (B0CZRJ238K) running Raspberry Pi OS Bookworm
+
+# 1. On Bookworm (KMS driver), add to /boot/firmware/cmdline.txt (on the SAME single line, separated by a space):
+#    video=HDMI-A-1:800x480M@60D
+#
+# 2. Optional legacy HDMI fallback in /boot/firmware/config.txt (if screen does not lock 800x480 automatically):
+#    hdmi_force_hotplug=1
+#    hdmi_group=2
+#    hdmi_mode=87
+#    hdmi_cvt=800 480 60 6 0 0 0
+#    hdmi_drive=2
+#
+# 3. Connect BOTH:
+#    - Micro-HDMI -> Elecrow HDMI port (video)
+#    - Pi USB port -> Elecrow Micro-USB "Touch" port (power + capacitive touch HID)
+#
+# 4. In Raspberry Pi OS Desktop -> Preferences -> Screen Configuration, verify HDMI-1 is 800x480.

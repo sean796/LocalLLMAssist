@@ -1,0 +1,475 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>V.E.G.A. // Raspberry Pi 5 Home Hub</title>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <div id="app" class="kiosk-shell">
+    <!-- Top Bar (44px) -->
+    <header class="top-bar">
+      <div class="brand">
+        <span class="pulse-dot" id="apiStatusDot"></span>
+        <span class="brand-title">V.E.G.A.</span>
+        <span class="badge-model" id="modelBadge">QWEN LOCAL</span>
+      </div>
+
+      <div class="tv-switcher" id="tvSwitcher"></div>
+
+      <div class="top-actions">
+        <button class="icon-btn" id="btnTtsToggle" title="Toggle Voice">🔊</button>
+        <button class="icon-btn danger" id="btnTopPower" title="TV Power">⏻</button>
+        <span class="clock" id="clockDisplay">--:--</span>
+      </div>
+    </header>
+
+    <!-- Main Body (436px) -->
+    <div class="main-body">
+      <!-- Left Touch Rail -->
+      <nav class="nav-rail" aria-label="Primary sections">
+        <button class="nav-btn active" data-tab="jarvis"><span class="nav-ico">◈</span><span>V.E.G.A.</span></button>
+        <button class="nav-btn" data-tab="remote"><span class="nav-ico">⊞</span><span>REMOTE</span></button>
+        <button class="nav-btn" data-tab="lights"><span class="nav-ico">☼</span><span>LIGHTS</span></button>
+        <button class="nav-btn" data-tab="climate"><span class="nav-ico">♨</span><span>CLIMATE</span></button>
+        <button class="nav-btn" data-tab="curator"><span class="nav-ico">▶</span><span>CURATOR</span></button>
+        <button class="nav-btn" data-tab="system"><span class="nav-ico">⚙</span><span>SYSTEM</span></button>
+      </nav>
+
+      <!-- Content Stage -->
+      <main class="stage">
+        <!-- TAB 1: V.E.G.A. OMINOUS CYBER FACE + QUICK REMOTE -->
+        <section class="panel active" id="tab-jarvis">
+          <div class="jarvis-bmo-layout">
+            <!-- Left: Ominous Glowing Blue Cyber Face -->
+            <div class="face-card theme-vega" id="faceCard" data-mood="idle">
+              <div class="face-hud-top">
+                <span class="face-state-pill" id="faceStatePill">SAY "VEGA"</span>
+                <div class="face-mini-btns">
+                  <button class="face-mini-btn active" id="btnVisionToggle" title="Qwen Webcam Vision">👁</button>
+                  <button class="face-mini-btn active" id="btnAlwaysOnToggle" title="Wake Word Listening (Hey Vega)">👂</button>
+                  <button class="face-mini-btn" id="btnFaceTheme" title="Switch Face Theme">◐</button>
+                  <button class="face-mini-btn" id="btnFaceFullscreen" title="Fullscreen Face">⤢</button>
+                </div>
+              </div>
+
+              <div class="cam-pip" id="camPipWrap" title="Live I930 Webcam (Tap to hide/show)">
+                <img id="camPreview" alt="Webcam" />
+                <span class="cam-pip-tag">CAM</span>
+              </div>
+
+              <div class="face-viewport" id="faceViewport" title="Tap face for fullscreen">
+                <svg class="bmo-face-svg" viewBox="0 0 260 180" aria-label="V.E.G.A. Cybernetic Face">
+                  <defs>
+                    <filter id="faceGlow" x="-40%" y="-40%" width="180%" height="180%">
+                      <feGaussianBlur stdDeviation="4.2" result="blur1" />
+                      <feGaussianBlur stdDeviation="1.5" result="blur2" />
+                      <feMerge>
+                        <feMergeNode in="blur1" />
+                        <feMergeNode in="blur2" />
+                        <feMergeNode in="SourceGraphic" />
+                      </feMerge>
+                    </filter>
+                  </defs>
+                  <g class="face-head-group" id="faceHeadGroup">
+                    <!-- Subtle cheek glow (hidden in vega ominous mode) -->
+                    <ellipse class="face-cheek" cx="56" cy="108" rx="14" ry="8" />
+                    <ellipse class="face-cheek" cx="204" cy="108" rx="14" ry="8" />
+
+                    <!-- Left Eye (Ominous Glowing Cyber Slit + Optional BMO Dot) -->
+                    <g class="eye-group" id="eyeLeftGroup" transform="translate(80, 72)">
+                      <path class="eye-cyber" d="M -24 -7 L 20 -2 L 16 11 L -20 9 Z" />
+                      <ellipse class="eye-cyber-core" cx="-2" cy="2" rx="6" ry="4" />
+                      <ellipse class="eye-dot" id="eyeLeftDot" cx="0" cy="0" rx="10" ry="11" />
+                      <ellipse class="eye-shine" cx="-3" cy="-4" rx="3" ry="3" />
+                      <path class="eye-happy" d="M -18 4 Q 0 -10 18 4" fill="none" stroke-width="5" stroke-linecap="round" />
+                      <path class="eye-blink" d="M -20 2 L 18 2" fill="none" stroke-width="4" stroke-linecap="round" />
+                    </g>
+
+                    <!-- Right Eye -->
+                    <g class="eye-group" id="eyeRightGroup" transform="translate(180, 72)">
+                      <path class="eye-cyber" d="M -20 -2 L 24 -7 L 20 9 L -16 11 Z" />
+                      <ellipse class="eye-cyber-core" cx="2" cy="2" rx="6" ry="4" />
+                      <ellipse class="eye-dot" id="eyeRightDot" cx="0" cy="0" rx="10" ry="11" />
+                      <ellipse class="eye-shine" cx="-3" cy="-4" rx="3" ry="3" />
+                      <path class="eye-happy" d="M -18 4 Q 0 -10 18 4" fill="none" stroke-width="5" stroke-linecap="round" />
+                      <path class="eye-blink" d="M -18 2 L 20 2" fill="none" stroke-width="4" stroke-linecap="round" />
+                    </g>
+
+                    <!-- Cybernetic Glowing Vocalizer Mouth -->
+                    <g id="faceMouthGroup" transform="translate(130, 122)">
+                      <!-- Idle calm cyber slit -->
+                      <path class="mouth-shape m-idle" d="M -32 0 Q 0 5 32 0" fill="none" stroke-width="4.5" stroke-linecap="round" />
+                      <!-- Listening pulsing plasma reticle -->
+                      <g class="mouth-shape m-listen">
+                        <ellipse cx="0" cy="0" rx="14" ry="8" class="mouth-plasma-ring" fill="none" stroke-width="3.5" />
+                        <circle cx="0" cy="0" r="4" class="mouth-plasma-core" />
+                      </g>
+                      <!-- Thinking wave -->
+                      <path class="mouth-shape m-think" d="M -36 0 Q -18 -11 0 0 T 36 0" fill="none" stroke-width="4.5" stroke-linecap="round" />
+                      <!-- Talk frame 1 (low bars) -->
+                      <g class="mouth-shape m-talk1">
+                        <rect x="-34" y="-3" width="10" height="6" rx="3" class="mouth-bar" />
+                        <rect x="-20" y="-7" width="10" height="14" rx="3" class="mouth-bar" />
+                        <rect x="-5" y="-11" width="10" height="22" rx="3" class="mouth-bar" />
+                        <rect x="10" y="-7" width="10" height="14" rx="3" class="mouth-bar" />
+                        <rect x="24" y="-3" width="10" height="6" rx="3" class="mouth-bar" />
+                      </g>
+                      <!-- Talk frame 2 (tall reactive plasma equalizer) -->
+                      <g class="mouth-shape m-talk2">
+                        <rect x="-34" y="-9" width="10" height="18" rx="3" class="mouth-bar" />
+                        <rect x="-20" y="-16" width="10" height="32" rx="3" class="mouth-bar" />
+                        <rect x="-5" y="-21" width="10" height="42" rx="3" class="mouth-bar" />
+                        <rect x="10" y="-16" width="10" height="32" rx="3" class="mouth-bar" />
+                        <rect x="24" y="-9" width="10" height="18" rx="3" class="mouth-bar" />
+                      </g>
+                      <!-- Talk frame 3 (wide cyber aperture) -->
+                      <g class="mouth-shape m-talk3">
+                        <rect x="-34" y="-6" width="10" height="12" rx="3" class="mouth-bar" />
+                        <rect x="-20" y="-12" width="10" height="24" rx="3" class="mouth-bar" />
+                        <rect x="-5" y="-8" width="10" height="16" rx="3" class="mouth-bar" />
+                        <rect x="10" y="-12" width="10" height="24" rx="3" class="mouth-bar" />
+                        <rect x="24" y="-6" width="10" height="12" rx="3" class="mouth-bar" />
+                      </g>
+                    </g>
+                  </g>
+                </svg>
+              </div>
+
+              <!-- Fullscreen subtitle + floating quick controls -->
+              <div class="face-caption" id="faceCaption">V.E.G.A. online. Say "Vega" anytime.</div>
+              <div class="face-fs-bar">
+                <button class="touch-btn primary" id="btnFsMic">🎤 SPEAK</button>
+                <button class="touch-btn secondary" id="btnFsType">⌨ TYPE</button>
+                <button class="touch-btn" data-key="KEY_VOLDOWN">VOL −</button>
+                <button class="touch-btn warn" data-key="KEY_MUTE">MUTE</button>
+                <button class="touch-btn" data-key="KEY_VOLUP">VOL +</button>
+                <button class="touch-btn primary" data-key="KEY_PLAY_PAUSE">⏯</button>
+                <button class="touch-btn danger" id="btnFsExit">✕ HUD</button>
+              </div>
+            </div>
+
+            <!-- Right: Speech Feed + Voice/Text Input + Quick Remote Chips -->
+            <div class="jarvis-right">
+              <div class="jarvis-top">
+                <button class="mic-btn" id="btnMic">
+                  <span class="mic-ring">🎤</span>
+                  <span id="micLabel">SPEAK</span>
+                </button>
+                <div class="jarvis-input-wrap">
+                  <input id="jarvisInput" class="hud-input" type="text" placeholder='Say "Vega..." or type a command...' />
+                  <button class="touch-btn secondary kbd-trigger" data-target="jarvisInput" title="Touch Keyboard">⌨</button>
+                  <button class="touch-btn primary" id="btnSendJarvis">SEND</button>
+                </div>
+              </div>
+
+              <div class="jarvis-feed" id="jarvisFeed"></div>
+
+              <div class="quick-chips">
+                <button class="chip-btn" data-key="KEY_VOLDOWN">🔉 Vol −</button>
+                <button class="chip-btn" data-key="KEY_MUTE">🔇 Mute</button>
+                <button class="chip-btn" data-key="KEY_VOLUP">🔊 Vol +</button>
+                <button class="chip-btn" data-key="KEY_PLAY_PAUSE">⏯ Play</button>
+                <button class="chip-btn" data-cmd="Movie mode lights">🎬 Movie</button>
+                <button class="chip-btn" data-cmd="Turn off all lights">💡 Off</button>
+                <button class="chip-btn" data-cmd="Open Prime Video">▶ Prime</button>
+                <button class="chip-btn" data-cmd="Connect Steam Link">🎮 Steam</button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 2: TV REMOTE -->
+        <section class="panel" id="tab-remote">
+          <div class="remote-grid">
+            <!-- D-Pad -->
+            <div class="hud-card dpad-card">
+              <div class="dpad">
+                <div></div>
+                <button class="dpad-btn" data-key="KEY_UP">▲</button>
+                <div></div>
+                <button class="dpad-btn" data-key="KEY_LEFT">◀</button>
+                <button class="dpad-btn ok" data-key="KEY_OK">OK</button>
+                <button class="dpad-btn" data-key="KEY_RIGHT">▶</button>
+                <button class="dpad-btn sub" data-key="KEY_BACK">BACK</button>
+                <button class="dpad-btn" data-key="KEY_DOWN">▼</button>
+                <button class="dpad-btn sub" data-key="KEY_HOME">HOME</button>
+              </div>
+            </div>
+
+            <!-- Volume & Playback -->
+            <div class="hud-card vol-card">
+              <div class="btn-row">
+                <button class="touch-btn ok-green flex1" id="btnTvWake">WAKE TV</button>
+                <button class="touch-btn danger flex1" id="btnTvSleep">SLEEP</button>
+              </div>
+              <div class="vol-strip">
+                <button class="touch-btn big-tall" data-key="KEY_VOLDOWN">VOL −</button>
+                <button class="touch-btn big-tall warn" data-key="KEY_MUTE">MUTE</button>
+                <button class="touch-btn big-tall" data-key="KEY_VOLUP">VOL +</button>
+              </div>
+              <div class="media-strip">
+                <button class="touch-btn" data-key="KEY_REWIND">⏪</button>
+                <button class="touch-btn primary" data-key="KEY_PLAY_PAUSE">⏯</button>
+                <button class="touch-btn" data-key="KEY_FF">⏩</button>
+                <button class="touch-btn" data-key="KEY_MENU">MENU</button>
+              </div>
+              <div class="btn-row">
+                <input id="tvTextInput" class="hud-input" type="text" placeholder="Type text to TV..." />
+                <button class="touch-btn secondary kbd-trigger" data-target="tvTextInput">⌨</button>
+                <button class="touch-btn primary" id="btnSendTvText">TYPE</button>
+              </div>
+            </div>
+
+            <!-- Apps & Steam -->
+            <div class="hud-card apps-card">
+              <div class="card-title">APPS &amp; STREAMING</div>
+              <button class="touch-btn app-btn" data-app="PRIME">PRIME VIDEO</button>
+              <button class="touch-btn app-btn" data-app="YOUTUBE">YOUTUBE</button>
+              <button class="touch-btn app-btn" data-app="NETFLIX">NETFLIX</button>
+              <button class="touch-btn app-btn" data-app="SPOTIFY">SPOTIFY</button>
+              <div class="divider"></div>
+              <button class="touch-btn primary" id="btnSteamConnect">🎮 STEAM LINK</button>
+              <button class="touch-btn secondary" id="btnSteamPin">🔑 SEND PIN</button>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: LIGHTS -->
+        <section class="panel" id="tab-lights">
+          <div class="lights-top">
+            <div class="room-pills" id="roomPills">
+              <button class="pill active" data-room="all">ALL HOME</button>
+              <button class="pill" data-room="living room">LIVING ROOM</button>
+              <button class="pill" data-room="bedroom">BEDROOM</button>
+            </div>
+            <div class="btn-row">
+              <button class="touch-btn ok-green" id="btnLightsOn">ON</button>
+              <button class="touch-btn danger" id="btnLightsOff">OFF</button>
+              <button class="touch-btn secondary" id="btnLightsScan">SCAN</button>
+            </div>
+          </div>
+
+          <div class="modes-grid" id="lightingModesGrid"></div>
+
+          <div class="lights-bottom">
+            <div class="slider-box">
+              <span class="label-sm">BRIGHTNESS <strong id="brightVal">75%</strong></span>
+              <input id="brightSlider" type="range" min="1" max="100" value="75" />
+            </div>
+            <div class="swatches">
+              <button class="swatch" style="background:#00F0FF" data-color="cyan" title="Jarvis Cyan"></button>
+              <button class="swatch" style="background:#FFD699" data-color="warm white" title="Warm White"></button>
+              <button class="swatch" style="background:#FF6E19" data-color="amber" title="Amber"></button>
+              <button class="swatch" style="background:#FF1E42" data-color="red" title="Red"></button>
+              <button class="swatch" style="background:#9C27B0" data-color="purple" title="Purple"></button>
+              <button class="swatch" style="background:#00FF88" data-color="green" title="Green"></button>
+            </div>
+          </div>
+
+          <div class="bulbs-strip" id="bulbsStrip"></div>
+        </section>
+
+        <!-- TAB 4: CLIMATE -->
+        <section class="panel" id="tab-climate">
+          <div class="climate-grid">
+            <div class="hud-card thermo-card">
+              <div class="thermo-head">
+                <div>
+                  <div class="card-title" id="thermoName">NEST THERMOSTAT</div>
+                  <div class="thermo-sub" id="thermoSub">Ambient: -- • Humidity: --%</div>
+                </div>
+                <div class="btn-row">
+                  <button class="touch-btn secondary" id="btnUnitToggle">°C</button>
+                  <button class="touch-btn secondary" id="btnSyncNest">SYNC</button>
+                </div>
+              </div>
+
+              <div class="thermo-dial">
+                <button class="dial-btn" id="btnTempDown">−</button>
+                <div class="dial-readout">
+                  <div class="dial-temp" id="targetTempDisplay">21.0°</div>
+                  <div class="dial-mode" id="thermoModeBadge">HEAT • ECO OFF</div>
+                </div>
+                <button class="dial-btn" id="btnTempUp">+</button>
+              </div>
+
+              <div class="mode-pills">
+                <button class="pill" data-hvac="HEAT">HEAT</button>
+                <button class="pill" data-hvac="COOL">COOL</button>
+                <button class="pill" data-hvac="ECO">ECO</button>
+                <button class="pill" data-hvac="OFF">OFF</button>
+              </div>
+            </div>
+
+            <div class="hud-card routines-card">
+              <div class="card-title">CLIMATE &amp; LIGHTING ROUTINES</div>
+              <div class="routines-list" id="routinesList"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 5: CURATOR -->
+        <section class="panel" id="tab-curator">
+          <div class="curator-top">
+            <div class="curator-prompts">
+              <button class="pill active" data-cquery="Suggest 4 top movies or series included with Prime tonight.">TONIGHT</button>
+              <button class="pill" data-cquery="Suggest 4 gritty sci-fi or cyberpunk shows on Prime Video.">SCI-FI</button>
+              <button class="pill" data-cquery="Suggest 4 intense action thrillers included with Prime Video.">ACTION</button>
+              <button class="pill" data-cquery="Suggest 4 dark comedies or mystery series on Prime Video.">MYSTERY</button>
+            </div>
+            <button class="touch-btn primary" id="btnCurateAsk">⚡ ASK QWEN</button>
+          </div>
+          <div class="curator-summary" id="curatorSummary">Tap Ask Qwen for local Prime Video picks.</div>
+          <div class="curator-cards" id="curatorCards"></div>
+        </section>
+
+        <!-- TAB 6: SYSTEM -->
+        <section class="panel" id="tab-system">
+          <div class="sys-subtabs">
+            <button class="pill active" data-syspane="devices">🎧 DEVICES &amp; BLUETOOTH</button>
+            <button class="pill" data-syspane="ai">🤖 AI &amp; FACE</button>
+            <button class="pill" data-syspane="hub">🏠 TV / STEAM / NEST</button>
+            <div class="save-msg flex1" id="saveMsg" style="text-align:right"></div>
+          </div>
+
+          <!-- Sub-pane 1: Hardware Devices & Bluetooth -->
+          <div class="system-grid sys-pane active" id="sys-pane-devices">
+            <div class="hud-card sys-card">
+              <div class="thermo-head">
+                <div class="card-title">SPEAKER, MIC &amp; CAMERA</div>
+                <div class="btn-row">
+                  <button class="touch-btn secondary" id="btnAutoDetectUsb">⚡ AUTO-USB</button>
+                  <button class="touch-btn secondary" id="btnRefreshDevices">↻ SCAN</button>
+                  <button class="touch-btn primary" id="btnTestPiVoice">🔊 TEST PI</button>
+                </div>
+              </div>
+              <label class="field-lbl">Speaker / Audio Output (PipeWire)
+                <select id="devSinkSelect" class="hud-input"></select>
+              </label>
+              <div class="slider-box">
+                <span class="label-sm">OUTPUT VOLUME <strong id="devOutVolVal">40%</strong></span>
+                <input id="devOutVol" type="range" min="0" max="100" value="40" />
+              </div>
+              <label class="field-lbl">Microphone Input (ALSA)
+                <select id="devMicSelect" class="hud-input"></select>
+              </label>
+              <div class="btn-row">
+                <div class="slider-box flex1">
+                  <span class="label-sm">MIC GAIN <strong id="devMicGainVal">75%</strong></span>
+                  <input id="devMicGain" type="range" min="10" max="100" value="75" />
+                </div>
+                <label class="field-lbl flex1">Webcam (V4L2)
+                  <select id="devCamSelect" class="hud-input"></select>
+                </label>
+              </div>
+            </div>
+
+            <div class="hud-card sys-card">
+              <div class="thermo-head">
+                <div class="card-title">BLUETOOTH DEVICES</div>
+                <div class="btn-row">
+                  <button class="pill" id="btnBtDiscoverable">📡 VISIBLE</button>
+                  <button class="touch-btn primary" id="btnBtScan">🔍 SCAN BT</button>
+                </div>
+              </div>
+              <div class="bt-list" id="btList">
+                <div class="bt-empty">Loading Bluetooth devices...</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Sub-pane 2: AI & Face -->
+          <div class="system-grid sys-pane" id="sys-pane-ai">
+            <div class="hud-card sys-card">
+              <div class="card-title">ALWAYS-ON LOCAL QWEN &amp; SEARCH</div>
+              <div class="sys-stat" id="sysTelemetry">Loading telemetry...</div>
+              <div class="btn-row">
+                <label class="field-lbl flex1">Local Qwen Model (Ollama)
+                  <select id="cfgOllamaModel" class="hud-input">
+                    <option value="qwen3.5:0.8b">qwen3.5:0.8b (Fast 4GB Pi)</option>
+                    <option value="qwen3.5:2b">qwen3.5:2b</option>
+                    <option value="qwen3:0.6b">qwen3:0.6b</option>
+                    <option value="qwen3:1.7b">qwen3:1.7b</option>
+                  </select>
+                </label>
+                <label class="field-lbl flex1">Face Style
+                  <select id="cfgFaceTheme" class="hud-input">
+                    <option value="vega">V.E.G.A. Ominous Blue</option>
+                    <option value="stark">Stark Cyan HUD</option>
+                    <option value="bmo">BMO Mint Glow</option>
+                  </select>
+                </label>
+              </div>
+              <input id="cfgAiProvider" type="hidden" value="ollama" />
+            </div>
+
+            <div class="hud-card sys-card">
+              <div class="card-title">ENDPOINTS &amp; VOICE FEATURES</div>
+              <label class="field-lbl">Ollama Local URL
+                <div class="btn-row">
+                  <input id="cfgOllamaUrl" class="hud-input" type="text" placeholder="http://127.0.0.1:11434" />
+                  <button class="touch-btn secondary kbd-trigger" data-target="cfgOllamaUrl">⌨</button>
+                </div>
+              </label>
+              <div class="btn-row">
+                <button class="pill active flex1" id="btnCfgWebSearch">🌐 WEB SEARCH: ON</button>
+                <button class="touch-btn secondary" id="btnTestBrowserVoice">🔊 HEAR ON THIS DEVICE</button>
+              </div>
+              <div class="btn-row mt-auto">
+                <button class="touch-btn primary flex1" id="btnSaveSettings">SAVE CONFIG</button>
+                <button class="touch-btn secondary" id="btnReloadApp">RELOAD UI</button>
+              </div>
+              <input id="cfgGeminiKey" type="hidden" value="" />
+              <input id="cfgModel" type="hidden" value="" />
+              <input id="cfgGoveeKey" type="hidden" value="" />
+            </div>
+          </div>
+
+          <!-- Sub-pane 3: TV / Steam / Nest -->
+          <div class="system-grid sys-pane" id="sys-pane-hub">
+            <div class="hud-card sys-card">
+              <div class="card-title">STEAM PC HELPER &amp; NEST</div>
+              <label class="field-lbl">Steam PC Host &amp; PIN
+                <div class="btn-row">
+                  <input id="cfgSteamHost" class="hud-input" type="text" placeholder="DESKTOP-2FL54DK" />
+                  <input id="cfgSteamPin" class="hud-input short" type="text" placeholder="505050" />
+                  <button class="touch-btn secondary kbd-trigger" data-target="cfgSteamHost">⌨</button>
+                </div>
+              </label>
+              <label class="field-lbl">Nest SDM Project ID
+                <div class="btn-row">
+                  <input id="cfgNestProject" class="hud-input" type="text" placeholder="Nest Enterprise Project ID" />
+                  <button class="touch-btn secondary kbd-trigger" data-target="cfgNestProject">⌨</button>
+                </div>
+              </label>
+              <div class="btn-row mt-auto">
+                <button class="touch-btn primary flex1" id="btnSaveHubSettings">SAVE HUB CONFIG</button>
+              </div>
+            </div>
+            <div class="hud-card sys-card">
+              <div class="card-title">PI SERVICE TELEMETRY</div>
+              <div class="sys-stat" id="sysServicesStat">Checking services...</div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- On-Screen Touch Keyboard Modal (for 5" Touchscreen without physical keyboard) -->
+  <div id="kbdModal" class="kbd-modal hidden">
+    <div class="kbd-box">
+      <div class="kbd-preview-row">
+        <input id="kbdPreview" class="hud-input" type="text" readonly />
+        <button class="touch-btn ok-green" id="kbdDone">DONE</button>
+        <button class="touch-btn danger" id="kbdCancel">✕</button>
+      </div>
+      <div class="kbd-rows" id="kbdRows"></div>
+    </div>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>

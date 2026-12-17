@@ -1,0 +1,19 @@
+# Runtime & Dependencies
+node_modules/
+__pycache__/
+*.pyc
+*.log
+*.tmp
+
+# Secrets, Tokens, & Local State (NEVER commit to public repo)
+.env
+.env.local
+data/state.json
+data/factsCache.json
+data/*.tmp
+adb/adbkey
+adb/adbkey.pub
+
+# OS Artifacts
+.DS_Store
+Thumbs.db

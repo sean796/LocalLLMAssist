@@ -1,0 +1,16 @@
+{
+  "name": "universal-tv-remote-pi-hub",
+  "version": "2.0.0",
+  "description": "Always-On J.A.R.V.I.S. Home Assistant & Universal TV Remote for Raspberry Pi 5 + 5-inch 800x480 Touchscreen (Gemini 4 Hydrogen)",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "test": "node tests/smoke.test.js"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.7",
+    "ws": "^8.18.1"
+  }
+}
